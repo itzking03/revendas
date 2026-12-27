@@ -1,0 +1,728 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Revendas</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #0d1117;
+    --panel: #161d27;
+    --input: #0d141e;
+    --border: #293646;
+    --green: #35c98a;
+    --red: #ff6464;
+    --text: #edf2f7;
+    --muted: #9aa8b8;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    background: #111823;
+    border-bottom: 1px solid var(--border);
+    padding: 25px;
+}
+
+.header-content {
+    max-width: 1150px;
+    margin: auto;
+}
+
+header h1 {
+    font-size: 25px;
+}
+
+header p {
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+main {
+    max-width: 1150px;
+    margin: 25px auto;
+    padding: 0 18px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat, .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.stat span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 24px;
+    margin-top: 10px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+h2 {
+    font-size: 18px;
+    margin-bottom: 17px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 13px 0 6px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--input);
+    color: white;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--green);
+}
+
+button {
+    padding: 11px 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: .2s;
+}
+
+button:hover {
+    filter: brightness(1.15);
+}
+
+.primary {
+    width: 100%;
+    background: var(--green);
+    color: #062316;
+    margin-top: 18px;
+}
+
+.secondary {
+    background: #29384b;
+    color: white;
+}
+
+.danger {
+    background: #49252b;
+    color: white;
+}
+
+.cancel {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 9px;
+    margin-bottom: 15px;
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 0;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 13px 9px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    color: var(--muted);
+}
+
+.profit {
+    color: var(--green);
+    font-weight: bold;
+}
+
+.loss {
+    color: var(--red);
+    font-weight: bold;
+}
+
+.small-btn {
+    padding: 7px 9px;
+    margin: 2px;
+    font-size: 12px;
+}
+
+.empty {
+    padding: 30px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.note {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+@media(max-width: 850px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .toolbar {
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>Meu Painel de Revendas</h1>
+        <p>Controle seus produtos, custos, vendas e lucros.</p>
+    </div>
+</header>
+
+<main>
+
+    <section class="stats">
+
+        <div class="stat">
+            <span>Produtos cadastrados</span>
+            <strong id="totalProdutos">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>Lucro potencial por unidade</span>
+            <strong id="lucroTotal">R$ 0,00</strong>
+        </div>
+
+        <div class="stat">
+            <span>Dinheiro investido no estoque</span>
+            <strong id="estoqueTotal">R$ 0,00</strong>
+        </div>
+
+    </section>
+
+    <section class="layout">
+
+        <div class="panel">
+
+            <h2 id="formTitle">Adicionar produto</h2>
+
+            <form id="productForm">
+
+                <input type="hidden" id="editId">
+
+                <label for="nome">Nome do produto</label>
+                <input
+                    type="text"
+                    id="nome"
+                    placeholder="Ex: Fone Bluetooth"
+                    required
+                >
+
+                <label for="custo">Preço que você paga (R$)</label>
+                <input
+                    type="number"
+                    id="custo"
+                    min="0"
+                    step="0.01"
+                    placeholder="0,00"
+                    required
+                >
+
+                <label for="preco">Preço de revenda (R$)</label>
+                <input
+                    type="number"
+                    id="preco"
+                    min="0"
+                    step="0.01"
+                    placeholder="0,00"
+                    required
+                >
+
+                <label for="taxa">Taxas e custos extras (R$)</label>
+                <input
+                    type="number"
+                    id="taxa"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                >
+
+                <label for="estoque">Quantidade em estoque</label>
+                <input
+                    type="number"
+                    id="estoque"
+                    min="0"
+                    step="1"
+                    value="0"
+                >
+
+                <button class="primary" type="submit" id="saveBtn">
+                    Adicionar produto
+                </button>
+
+                <button
+                    class="secondary cancel"
+                    type="button"
+                    id="cancelBtn"
+                    hidden
+                >
+                    Cancelar edição
+                </button>
+
+            </form>
+
+            <p class="note">
+                Seus produtos são salvos automaticamente neste navegador.
+            </p>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Meus produtos</h2>
+
+            <div class="toolbar">
+
+                <input
+                    type="search"
+                    id="busca"
+                    placeholder="Pesquisar produto..."
+                >
+
+                <button class="secondary" type="button" id="exportBtn">
+                    Exportar CSV
+                </button>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Custo</th>
+                            <th>Revenda</th>
+                            <th>Lucro</th>
+                            <th>Margem</th>
+                            <th>Estoque</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productList"></tbody>
+
+                </table>
+
+                <div class="empty" id="empty">
+                    Nenhum produto cadastrado.
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    const $ = id => document.getElementById(id);
+
+    let products = [];
+
+    // Carregar produtos salvos
+    try {
+        const saved = localStorage.getItem("revendaProdutos");
+        products = saved ? JSON.parse(saved) : [];
+
+        if (!Array.isArray(products)) {
+            products = [];
+        }
+    } catch (error) {
+        products = [];
+    }
+
+    // Formatar dinheiro
+    function money(value) {
+        return Number(value).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+    }
+
+    // Gerar identificador
+    function generateId() {
+        return Date.now().toString(36) +
+            Math.random().toString(36).substring(2);
+    }
+
+    // Calcular lucro
+    function profit(product) {
+        return Number(product.preco) -
+            Number(product.custo) -
+            Number(product.taxa || 0);
+    }
+
+    // Calcular margem
+    function margin(product) {
+        if (Number(product.preco) <= 0) return 0;
+
+        return (profit(product) /
+            Number(product.preco)) * 100;
+    }
+
+    // Salvar dados
+    function save() {
+        try {
+            localStorage.setItem(
+                "revendaProdutos",
+                JSON.stringify(products)
+            );
+            return true;
+        } catch (error) {
+            alert("Não foi possível salvar os dados neste navegador.");
+            return false;
+        }
+    }
+
+    // Evitar inserir HTML pelo nome do produto
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    // Atualizar painel
+    function render() {
+
+        const search = $("busca").value.toLowerCase();
+
+        const filtered = products.filter(product =>
+            product.nome.toLowerCase().includes(search)
+        );
+
+        $("productList").innerHTML = filtered.map(product => {
+
+            const result = profit(product);
+            const percentage = margin(product);
+
+            return `
+                <tr>
+                    <td><strong>${escapeHTML(product.nome)}</strong></td>
+
+                    <td>${money(product.custo)}</td>
+
+                    <td>${money(product.preco)}</td>
+
+                    <td class="${result >= 0 ? "profit" : "loss"}">
+                        ${money(result)}
+                    </td>
+
+                    <td class="${percentage >= 0 ? "profit" : "loss"}">
+                        ${percentage.toFixed(1).replace(".", ",")}%
+                    </td>
+
+                    <td>${Number(product.estoque)}</td>
+
+                    <td>
+                        <button
+                            class="secondary small-btn"
+                            data-action="edit"
+                            data-id="${product.id}">
+                            Editar
+                        </button>
+
+                        <button
+                            class="danger small-btn"
+                            data-action="delete"
+                            data-id="${product.id}">
+                            Excluir
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        $("empty").style.display =
+            filtered.length ? "none" : "block";
+
+        $("totalProdutos").textContent = products.length;
+
+        $("lucroTotal").textContent = money(
+            products.reduce((total, p) =>
+                total + profit(p), 0
+            )
+        );
+
+        $("estoqueTotal").textContent = money(
+            products.reduce((total, p) =>
+                total + Number(p.custo) *
+                Number(p.estoque), 0
+            )
+        );
+    }
+
+    // Cadastrar produto
+    $("productForm").addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const product = {
+            nome: $("nome").value.trim(),
+            custo: Number($("custo").value),
+            preco: Number($("preco").value),
+            taxa: Number($("taxa").value || 0),
+            estoque: Number($("estoque").value || 0)
+        };
+
+        if (
+            !product.nome ||
+            product.custo < 0 ||
+            product.preco < 0 ||
+            product.taxa < 0 ||
+            product.estoque < 0 ||
+            !Number.isInteger(product.estoque)
+        ) {
+            alert("Confira os dados informados.");
+            return;
+        }
+
+        const editId = $("editId").value;
+
+        if (editId) {
+
+            products = products.map(p =>
+                p.id === editId
+                    ? {...p, ...product}
+                    : p
+            );
+
+        } else {
+
+            products.push({
+                id: generateId(),
+                ...product
+            });
+
+        }
+
+        if (save()) {
+            resetForm();
+            render();
+        }
+
+    });
+
+    // Editar produto
+    function editProduct(id) {
+
+        const product = products.find(p => p.id === id);
+
+        if (!product) return;
+
+        $("editId").value = product.id;
+        $("nome").value = product.nome;
+        $("custo").value = product.custo;
+        $("preco").value = product.preco;
+        $("taxa").value = product.taxa || 0;
+        $("estoque").value = product.estoque;
+
+        $("formTitle").textContent = "Editar produto";
+        $("saveBtn").textContent = "Salvar alterações";
+        $("cancelBtn").hidden = false;
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    // Excluir produto
+    function deleteProduct(id) {
+
+        const product = products.find(p => p.id === id);
+
+        if (!product) return;
+
+        if (!confirm("Deseja excluir " + product.nome + "?")) {
+            return;
+        }
+
+        const previous = products;
+
+        products = products.filter(p => p.id !== id);
+
+        if (!save()) {
+            products = previous;
+        }
+
+        render();
+    }
+
+    // Eventos dos botões da tabela
+    $("productList").addEventListener("click", function(event) {
+
+        const button = event.target.closest("button");
+
+        if (!button) return;
+
+        const id = button.dataset.id;
+        const action = button.dataset.action;
+
+        if (action === "edit") {
+            editProduct(id);
+        }
+
+        if (action === "delete") {
+            deleteProduct(id);
+        }
+
+    });
+
+    // Limpar formulário
+    function resetForm() {
+
+        $("productForm").reset();
+
+        $("editId").value = "";
+        $("taxa").value = "0";
+        $("estoque").value = "0";
+
+        $("formTitle").textContent = "Adicionar produto";
+        $("saveBtn").textContent = "Adicionar produto";
+
+        $("cancelBtn").hidden = true;
+    }
+
+    $("cancelBtn").addEventListener("click", resetForm);
+
+    // Pesquisa
+    $("busca").addEventListener("input", render);
+
+    // Exportar produtos
+    $("exportBtn").addEventListener("click", function() {
+
+        if (!products.length) {
+            alert("Cadastre produtos antes de exportar.");
+            return;
+        }
+
+        const rows = [
+            [
+                "Produto",
+                "Custo",
+                "Revenda",
+                "Taxas",
+                "Lucro por unidade",
+                "Margem",
+                "Estoque"
+            ],
+
+            ...products.map(p => [
+                p.nome,
+                p.custo,
+                p.preco,
+                p.taxa || 0,
+                profit(p),
+                margin(p).toFixed(2) + "%",
+                p.estoque
+            ])
+        ];
+
+        const csv = "\uFEFF" + rows.map(row =>
+            row.map(value =>
+                '"' + String(value).replace(/"/g, '""') + '"'
+            ).join(";")
+        ).join("\n");
+
+        const blob = new Blob([csv], {
+            type: "text/csv;charset=utf-8"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "meus-produtos.csv";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+    });
+
+    // Inicializar painel
+    render();
+
+});
+</script>
+
+</body>
+</html>
